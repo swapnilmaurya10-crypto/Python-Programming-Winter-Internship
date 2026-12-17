@@ -1,5 +1,4 @@
 # Python-Programming-Winter-Internship
-# Python Programming Winter Internship
 
 This repository contains my weekly tasks, code, and reports for the **4-Week Python Programming Winter Internship**.
 
