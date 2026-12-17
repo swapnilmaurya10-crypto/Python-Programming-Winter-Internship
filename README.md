@@ -13,7 +13,7 @@ This repository contains my weekly tasks, code, and reports for the **4-Week Pyt
 Python-Programming-Winter-Internship/
 ├── Week1/
 │   ├── Week1_Python_Internship.ipynb
-│   └── Week1_Report.pdf
+│   └── Python Programming Winter Internship - Week 1 Report.docx
 └── README.md
 Weekly Progress
 Week 1: Input, Variables, Data Types & Conditionals (Completed)
