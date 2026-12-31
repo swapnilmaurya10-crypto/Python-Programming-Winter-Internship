@@ -25,6 +25,7 @@ Python-Programming-Winter-Internship/
 │   ├── program1_phone_book.py
 │   └── program2_sentence_analyzer.py
 ├── Week4/
+│   ├── app/index.html
 │   ├── Week4_Python_Internship.ipynb
 │   ├── Week4_Report.pdf
 │   ├── Week4_Report.docx
@@ -54,6 +55,8 @@ Python-Programming-Winter-Internship/
 
 ### Week 4: Mini Project — Expense Tracker (Completed)
 - Menu-driven expense tracker (`expense_tracker.py`) with CSV persistence (`expenses.csv`), 18 December 2026 sample expenses, category totals with percentages, and monthly summary (total spent, highest category, average per day).
+- Interactive web version deployed on GitHub Pages with matching CSV import/export support.
 - Includes 5 lines on what was learned and 3 next-step features.
+- **Live Web App:** [Open Expense Tracker](https://swapnilmaurya10-crypto.github.io/Python-Programming-Winter-Internship/Week4/app/)
 - **Colab:** [Open Week 4 Notebook](https://colab.research.google.com/github/swapnilmaurya10-crypto/Python-Programming-Winter-Internship/blob/main/Week4/Week4_Python_Internship.ipynb)
 - **Reports:** [Week4_Report.pdf](Week4/Week4_Report.pdf) | [Week4_Report.docx](Week4/Week4_Report.docx)
