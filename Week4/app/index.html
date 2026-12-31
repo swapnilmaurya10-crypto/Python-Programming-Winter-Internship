@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Expense Tracker — Python Internship Week 4</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --border: #dfe4ec;
+      --text: #162032;
+      --muted: #5b677a;
+      --primary: #1f3a5f;
+      --primary-hover: #172d4b;
+      --accent: #2563eb;
+      --danger: #dc2626;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --err-bg: #fef2f2;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px 24px;
+      border-bottom: 3px solid #162a46;
+    }
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+    header p { font-size: 0.85rem; color: #cbd5e1; margin-top: 2px; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 8px 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-light { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.22); }
+    .btn-light:hover { background: rgba(255,255,255,0.22); }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-del {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 4px 9px;
+      font-size: 0.76rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-del:hover { background: #fef2f2; }
+
+    main { max-width: 1080px; margin: 22px auto 0; padding: 0 20px; display: flex; flex-direction: column; gap: 18px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 600; }
+    .toolbar input[type="month"] {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 17px;
+    }
+    .kpi-label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
+    .kpi-value { font-size: 1.55rem; font-weight: 700; color: var(--text); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.79rem; color: var(--muted); margin-top: 3px; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .card h2 { font-size: 1rem; font-weight: 700; margin-bottom: 13px; color: var(--primary); }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .field input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+    .field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+
+    .msg {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      font-weight: 500;
+    }
+    .msg.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
+    .msg.err { display: block; background: var(--err-bg); color: var(--danger); border: 1px solid #fecaca; }
+
+    .cat-list { display: flex; flex-direction: column; gap: 11px; }
+    .cat-row-top { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+    .cat-name { font-weight: 600; }
+    .cat-amt { color: var(--muted); }
+    .bar-bg { height: 9px; background: #e8edf4; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .table-controls-right { display: flex; flex-wrap: wrap; gap: 8px; }
+    .table-controls select, .table-controls input {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-family: inherit;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th {
+      text-align: left;
+      padding: 9px 10px;
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-bottom: 1px solid var(--border);
+    }
+    th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    td { padding: 9px 10px; border-bottom: 1px solid #eef1f6; }
+    tbody tr:hover { background: #f8fafc; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #1e293b;
+      background: #eef2f7;
+    }
+    .empty { text-align: center; color: var(--muted); padding: 24px 10px; font-size: 0.9rem; }
+
+    footer {
+      max-width: 1080px;
+      margin: 24px auto 0;
+      padding: 0 20px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 860px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .two-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 500px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Personal Expense Tracker</h1>
+        <p>Python Programming Winter Internship — Week 4 Mini Project by Swapnil Maurya</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-light" id="exportBtn" type="button">Download CSV</button>
+        <label class="btn btn-light" style="cursor:pointer;">
+          Import CSV
+          <input type="file" id="importFile" accept=".csv,text/csv" hidden />
+        </label>
+        <a class="btn btn-light" href="https://colab.research.google.com/github/swapnilmaurya10-crypto/Python-Programming-Winter-Internship/blob/main/Week4/Week4_Python_Internship.ipynb" target="_blank" rel="noopener">Open Colab</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div class="toolbar-left">
+        <label for="monthPicker">Monthly Summary:</label>
+        <input type="month" id="monthPicker" value="2026-12" />
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-outline" id="resetBtn" type="button">Reset Sample Data</button>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Total Spent</div>
+        <div class="kpi-value" id="kpiTotal">Rs. 0.00</div>
+        <div class="kpi-sub" id="kpiMonthName">December 2026</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Highest Category</div>
+        <div class="kpi-value" id="kpiTopCat">—</div>
+        <div class="kpi-sub" id="kpiTopAmt">Rs. 0.00</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Average Per Day</div>
+        <div class="kpi-value" id="kpiAvg">Rs. 0.00</div>
+        <div class="kpi-sub" id="kpiDays">Across 31 days</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Entries Recorded</div>
+        <div class="kpi-value" id="kpiCount">0</div>
+        <div class="kpi-sub" id="kpiAllCount">0 total saved</div>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>Add Expense</h2>
+        <form id="expenseForm" novalidate>
+          <div class="field">
+            <label for="expDate">Date (YYYY-MM-DD)</label>
+            <input type="date" id="expDate" value="2026-12-31" required />
+          </div>
+          <div class="field">
+            <label for="expCat">Category</label>
+            <input type="text" id="expCat" list="catSuggestions" placeholder="e.g., Food, Transport" required />
+            <datalist id="catSuggestions">
+              <option value="Food"></option>
+              <option value="Transport"></option>
+              <option value="Education"></option>
+              <option value="Entertainment"></option>
+              <option value="Utilities"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="expAmt">Amount (Rs.)</label>
+            <input type="number" id="expAmt" step="0.01" min="0.01" placeholder="e.g., 250" required />
+          </div>
+          <button class="btn btn-primary" style="width:100%; justify-content:center;" type="submit">Add &amp; Save Expense</button>
+          <div id="formMsg" class="msg"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Total Spent per Category (<span id="catHeadingMonth">December 2026</span>)</h2>
+        <div class="cat-list" id="catList"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="table-controls">
+        <h2 style="margin-bottom:0;">All Expenses</h2>
+        <div class="table-controls-right">
+          <select id="filterCat" aria-label="Filter by category">
+            <option value="">All Categories</option>
+          </select>
+          <input type="search" id="searchBox" placeholder="Search date or category..." />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:52px;">No.</th>
+              <th style="width:130px;">Date</th>
+              <th>Category</th>
+              <th class="num" style="width:140px;">Amount (Rs.)</th>
+              <th style="width:86px; text-align:right;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="expTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Data is saved automatically in your browser (localStorage) and can be exported/imported as <code>expenses.csv</code>.</span>
+    <span><a href="https://github.com/swapnilmaurya10-crypto/Python-Programming-Winter-Internship/tree/main/Week4" target="_blank" rel="noopener">View Python Source &amp; Report on GitHub</a></span>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "swapnil_week4_expenses_v1";
+
+    // Exact 18 sample expenses from Week4/expenses.csv
+    const SAMPLE_EXPENSES = [
+      { date: "2026-12-01", category: "Food", amount: 180.0 },
+      { date: "2026-12-02", category: "Transport", amount: 90.0 },
+      { date: "2026-12-03", category: "Education", amount: 650.0 },
+      { date: "2026-12-05", category: "Food", amount: 240.0 },
+      { date: "2026-12-06", category: "Entertainment", amount: 320.0 },
+      { date: "2026-12-08", category: "Utilities", amount: 750.0 },
+      { date: "2026-12-10", category: "Food", amount: 150.0 },
+      { date: "2026-12-11", category: "Transport", amount: 120.0 },
+      { date: "2026-12-13", category: "Food", amount: 420.0 },
+      { date: "2026-12-14", category: "Education", amount: 499.0 },
+      { date: "2026-12-16", category: "Transport", amount: 80.0 },
+      { date: "2026-12-18", category: "Food", amount: 210.0 },
+      { date: "2026-12-19", category: "Entertainment", amount: 280.0 },
+      { date: "2026-12-21", category: "Utilities", amount: 399.0 },
+      { date: "2026-12-23", category: "Food", amount: 310.0 },
+      { date: "2026-12-25", category: "Entertainment", amount: 550.0 },
+      { date: "2026-12-27", category: "Transport", amount: 140.0 },
+      { date: "2026-12-29", category: "Food", amount: 195.0 },
+    ];
+
+    const CAT_COLORS = {
+      Food: "#1f3a5f",
+      Entertainment: "#2563eb",
+      Education: "#0d9488",
+      Utilities: "#d97706",
+      Transport: "#7c3aed",
+    };
+
+    function titleCase(str) {
+      return str.trim().replace(/\s+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+
+    function fmtRs(val) {
+      return "Rs. " + Number(val).toFixed(2);
+    }
+
+    function getDaysInMonth(ym) {
+      const [y, m] = ym.split("-").map(Number);
+      return new Date(y, m, 0).getDate();
+    }
+
+    function fmtMonthLabel(ym) {
+      const [y, m] = ym.split("-").map(Number);
+      return new Date(y, m - 1, 1).toLocaleString("en-US", { month: "long", year: "numeric" });
+    }
+
+    function loadExpenses() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (_) {}
+      return SAMPLE_EXPENSES.map((e) => ({ ...e }));
+    }
+
+    function saveExpenses() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
+    }
+
+    function showMsg(text, kind) {
+      const el = document.getElementById("formMsg");
+      el.textContent = text;
+      el.className = "msg " + kind;
+    }
+
+    let expenses = loadExpenses();
+
+    function render() {
+      const month = document.getElementById("monthPicker").value || "2026-12";
+      const filterCat = document.getElementById("filterCat").value;
+      const query = document.getElementById("searchBox").value.trim().toLowerCase();
+
+      const monthItems = expenses.filter((e) => e.date.startsWith(month));
+      const days = getDaysInMonth(month);
+      const monthLabel = fmtMonthLabel(month);
+
+      const totals = {};
+      let monthTotal = 0;
+      for (const e of monthItems) {
+        totals[e.category] = (totals[e.category] || 0) + e.amount;
+        monthTotal += e.amount;
+      }
+
+      const sortedCats = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+
+      document.getElementById("kpiTotal").textContent = fmtRs(monthTotal);
+      document.getElementById("kpiMonthName").textContent = monthLabel;
+      document.getElementById("catHeadingMonth").textContent = monthLabel;
+      document.getElementById("kpiTopCat").textContent = sortedCats.length ? sortedCats[0][0] : "—";
+      document.getElementById("kpiTopAmt").textContent = sortedCats.length ? fmtRs(sortedCats[0][1]) : "No entries";
+      document.getElementById("kpiAvg").textContent = fmtRs(monthTotal / days);
+      document.getElementById("kpiDays").textContent = `Across ${days} days`;
+      document.getElementById("kpiCount").textContent = String(monthItems.length);
+      document.getElementById("kpiAllCount").textContent = `${expenses.length} total saved`;
+
+      // Category bars
+      const catList = document.getElementById("catList");
+      if (!sortedCats.length) {
+        catList.innerHTML = `<div class="empty">No expenses found for ${monthLabel}.</div>`;
+      } else {
+        catList.innerHTML = sortedCats.map(([cat, amt]) => {
+          const pct = monthTotal > 0 ? (amt / monthTotal) * 100 : 0;
+          const color = CAT_COLORS[cat] || "#475569";
+          return `
+            <div>
+              <div class="cat-row-top">
+                <span class="cat-name">${escapeHtml(cat)}</span>
+                <span class="cat-amt">${fmtRs(amt)} &nbsp;(${pct.toFixed(1)}%)</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${color};"></div></div>
+            </div>`;
+        }).join("");
+      }
+
+      // Sync category filter dropdown
+      const allCats = [...new Set(expenses.map((e) => e.category))].sort();
+      const filterEl = document.getElementById("filterCat");
+      const prevVal = filterEl.value;
+      filterEl.innerHTML = `<option value="">All Categories</option>` +
+        allCats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      filterEl.value = allCats.includes(prevVal) ? prevVal : "";
+
+      // Render table sorted chronologically (preserving original index for delete)
+      const indexed = expenses
+        .map((e, idx) => ({ ...e, idx }))
+        .filter((e) => (!filterCat || e.category === filterCat))
+        .filter((e) => !query || e.date.includes(query) || e.category.toLowerCase().includes(query))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const tbody = document.getElementById("expTableBody");
+      if (!indexed.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty">No matching expenses found.</td></tr>`;
+      } else {
+        tbody.innerHTML = indexed.map((e, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${escapeHtml(e.date)}</td>
+            <td><span class="badge">${escapeHtml(e.category)}</span></td>
+            <td class="num">${Number(e.amount).toFixed(2)}</td>
+            <td style="text-align:right;"><button class="btn-del" data-idx="${e.idx}" type="button">Delete</button></td>
+          </tr>`).join("");
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    document.getElementById("expenseForm").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const dateStr = document.getElementById("expDate").value.trim();
+      const rawCat = document.getElementById("expCat").value.trim();
+      const rawAmt = document.getElementById("expAmt").value.trim();
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        showMsg("Invalid date format. Please use YYYY-MM-DD.", "err");
+        return;
+      }
+      const category = titleCase(rawCat);
+      if (!category) {
+        showMsg("Category cannot be empty.", "err");
+        return;
+      }
+      const amount = Number(rawAmt);
+      if (!rawAmt || Number.isNaN(amount) || amount <= 0) {
+        showMsg("Invalid amount. Please enter a positive number.", "err");
+        return;
+      }
+
+      expenses.push({ date: dateStr, category, amount });
+      saveExpenses();
+      document.getElementById("monthPicker").value = dateStr.slice(0, 7);
+      document.getElementById("expCat").value = "";
+      document.getElementById("expAmt").value = "";
+      showMsg(`Saved: ${dateStr} | ${category} | ${fmtRs(amount)}`, "ok");
+      render();
+    });
+
+    document.getElementById("expTableBody").addEventListener("click", (ev) => {
+      const btn = ev.target.closest(".btn-del");
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      expenses.splice(idx, 1);
+      saveExpenses();
+      render();
+    });
+
+    document.getElementById("monthPicker").addEventListener("change", render);
+    document.getElementById("filterCat").addEventListener("change", render);
+    document.getElementById("searchBox").addEventListener("input", render);
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      expenses = SAMPLE_EXPENSES.map((e) => ({ ...e }));
+      saveExpenses();
+      document.getElementById("monthPicker").value = "2026-12";
+      document.getElementById("filterCat").value = "";
+      document.getElementById("searchBox").value = "";
+      showMsg("Reset to the 18 December 2026 sample expenses.", "ok");
+      render();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const rows = ["date,category,amount"];
+      for (const e of [...expenses].sort((a, b) => a.date.localeCompare(b.date))) {
+        const safeCat = e.category.includes(",") ? `"${e.category.replace(/"/g, '""')}"` : e.category;
+        rows.push(`${e.date},${safeCat},${Number(e.amount).toFixed(2)}`);
+      }
+      const blob = new Blob([rows.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "expenses.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importFile").addEventListener("change", (ev) => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result || "").trim().split(/\r?\n/);
+        if (lines.length < 2) {
+          showMsg("CSV file has no expense rows.", "err");
+          return;
+        }
+        const loaded = [];
+        for (let i = 1; i < lines.length; i++) {
+          const parts = lines[i].split(",");
+          if (parts.length < 3) continue;
+          const date = parts[0].trim();
+          const category = titleCase(parts[1].replace(/^"|"$/g, ""));
+          const amount = Number(parts[2].trim());
+          if (/^\d{4}-\d{2}-\d{2}$/.test(date) && category && !Number.isNaN(amount) && amount > 0) {
+            loaded.push({ date, category, amount });
+          }
+        }
+        if (!loaded.length) {
+          showMsg("No valid rows found in CSV (expected date,category,amount).", "err");
+          return;
+        }
+        expenses = loaded;
+        saveExpenses();
+        document.getElementById("monthPicker").value = loaded[0].date.slice(0, 7);
+        showMsg(`Imported ${loaded.length} expenses from ${file.name}.`, "ok");
+        render();
+      };
+      reader.readAsText(file);
+      ev.target.value = "";
+    });
+
+    render();
+  </script>
+</body>
+</html>
